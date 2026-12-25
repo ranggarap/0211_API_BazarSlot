@@ -5,7 +5,8 @@ Dibangun dengan **PHP 8.2 native + mysqli** pada XAMPP, mengikuti pola perkuliah
 
 - Folder XAMPP: `C:\xampp\htdocs\0211_BazarSlot_API` (nama mengikuti 4 digit belakang NIM `20240140211`)
 - Base URL: `http://localhost:1913/0211_BazarSlot_API/v1` (Apache `Listen 1913`)
-- Repositori pasangan aplikasi Android: `0211_BazarSlot` (Kotlin + Jetpack Compose, MVVM)
+- Repositori GitHub backend: `0211_API_BazarSlot` — https://github.com/ranggarap/0211_API_BazarSlot
+- Repositori GitHub pasangan aplikasi Android: `0211_BazarSlot` — https://github.com/ranggarap/0211_BazarSlot (Kotlin + Jetpack Compose, MVVM)
 
 ---
 
@@ -257,7 +258,7 @@ Terakhir dijalankan: **150/150 lulus** (23-12-2026, PHP 8.2.12 + MariaDB 10.4 XA
 | Kelola akun Admin | 3.10 | Selesai | Cari, ubah role/status, nonaktifkan, 409 akun sendiri |
 | Koleksi Postman | Lampiran | Selesai | `docs/BazarSlot_API.postman_collection.json` |
 | Pengujian otomatis | — | Selesai | `tests/test_api.mjs` 150/150 lulus |
-| Repositori Git ≥ 30 commit | Operating Env | Selesai | Branch `main` berisi 31 commit bertahap per modul (bootstrap, helper, skema, tiap endpoint, pengujian, dokumentasi) |
+| Repositori Git ≥ 30 commit | Operating Env | Selesai | Repositori GitHub `0211_API_BazarSlot`, branch `main`, berisi 32 commit bertahap per modul (bootstrap, helper, skema, tiap endpoint, pengujian, dokumentasi) |
 
 ---
 
@@ -270,7 +271,7 @@ Terakhir dijalankan: **150/150 lulus** (23-12-2026, PHP 8.2.12 + MariaDB 10.4 XA
 | 3 | 04–10 Des 2026 | Endpoint events, lapak (+ peta blok), pendaftaran + verifikasi transaksional, pembayaran + bukti | Selesai |
 | 4 | 11–17 Des 2026 | QRIS admin, produk, dokumen PDF gabungan + terbit ulang, dashboard, laporan JSON/PDF, kelola akun | Selesai |
 | 5 | 18–23 Des 2026 | Penyelarasan SRS v2.1 (`qris`, `verified_at`, `deskripsi`), koleksi Postman, uji end-to-end 150 pemeriksaan, README | Selesai |
-| 6 | 24–30 Des 2026 | Inisialisasi repositori Git `0211_BazarSlot_API` dengan commit bertahap per endpoint, penyelarasan README dengan Pedoman Project Akhir PAM 2026, verifikasi SRS v2.1, uji integrasi dengan aplikasi Android di emulator | Selesai |
+| 6 | 24–30 Des 2026 | Inisialisasi repositori Git `0211_API_BazarSlot` (folder XAMPP `0211_BazarSlot_API`) dengan commit bertahap per endpoint, publikasi ke GitHub, penyelarasan README dengan Pedoman Project Akhir PAM 2026, verifikasi SRS v2.1, uji integrasi dengan aplikasi Android di emulator | Selesai |
 
 ---
 
@@ -281,18 +282,20 @@ Terakhir dijalankan: **150/150 lulus** (23-12-2026, PHP 8.2.12 + MariaDB 10.4 XA
 - **PDF gabungan**: satu berkas berjudul `BUKTI PEMBAYARAN & SURAT IZIN BERJUALAN` (ringkasan transaksi + kalimat izin berjualan). Aplikasi Android membuat PDF lokal dengan susunan yang sama, mengunggah salinannya ke `POST /dokumen/{id}/berkas`, dan menyimpan salinan lokal di `filesDir/dokumen`.
 - **QRIS aktif**: `POST /qris` menonaktifkan QRIS lama dan mengaktifkan yang baru; tagihan yang dibuat setelahnya menyalin `kode_qris` aktif. Tagihan lama tetap menyimpan kode saat dibuat, tetapi layar pembayaran menampilkan gambar QRIS aktif terbaru.
 - **Deployment**: ganti `JWT_SECRET` di `koneks.php`, gunakan HTTPS, dan batasi CORS ke origin yang diperlukan.
-- **Repositori Git**: folder backend ini sudah diinisialisasi sebagai repositori Git lokal (`main`, 31 commit bertahap). Publikasikan dengan:
+- **Repositori Git**: repositori GitHub backend adalah `0211_API_BazarSlot` (`main`, 32 commit bertahap) dengan remote:
 
   ```powershell
-  git remote add origin https://github.com/<akun-github>/0211_BazarSlot_API.git
+  git remote add origin https://github.com/ranggarap/0211_API_BazarSlot.git
   git push -u origin main
   ```
+
+  Nama folder XAMPP dan base URL tetap `0211_BazarSlot_API` agar sesuai SRS dan konfigurasi aplikasi Android; hanya nama repositori GitHub yang mengikuti `0211_API_BazarSlot`.
 
 ---
 
 ## 11. Kesesuaian dengan Pedoman Project Akhir PAM 2026
 
-| Ketentuan Pedoman | Pemenuhan di backend `0211_BazarSlot_API` |
+| Ketentuan Pedoman | Pemenuhan di backend `0211_API_BazarSlot` (folder XAMPP `0211_BazarSlot_API`) |
 |---|---|
 | Authentication: login/register, access token JWT, refresh token | `v1/auth/register.php`, `v1/auth/login.php`, `v1/auth/refresh.php`, `v1/auth/logout.php`, `v1/auth/me.php`; JWT HS256 + refresh token disimpan hash di `refresh_tokens` |
 | Authorization (role-based) | Kolom `role` (`ADMIN`/`TENANT`) dan `status_aktif`; `auth_user()`, `require_admin()`, `ensure_owner_or_admin()`; sesi dicabut saat role/status berubah atau akun dinonaktifkan |
@@ -302,4 +305,4 @@ Terakhir dijalankan: **150/150 lulus** (23-12-2026, PHP 8.2.12 + MariaDB 10.4 XA
 | Database minimal MySQL (Room dilarang) | MySQL/MariaDB XAMPP `bazarslot`, `mysqli` native; aplikasi Android tidak memakai Room |
 | File Storage | Unggah banner/gambar/bukti/dokumen ke `uploads/` melalui `upload_file()`; unduh bukti dan PDF dokumen melalui endpoint `/pembayaran/{id}/bukti` dan `/dokumen/{id}/pdf`; file lokal aplikasi (PDF gabungan) diunggah ke `POST /dokumen/{id}/berkas` |
 | Selaras SRS | Mengikuti **SRS BazarSlot v2.1** (revisi 3 Des 2026, 75 REQ): 25+ endpoint, aturan status Tabel B.3, `qris`, `verified_at`, `deskripsi` |
-| Minimal 30 commit bertahap | 31 commit di branch `main`; koleksi Postman (`docs/`) dan 150 pemeriksaan uji (`tests/test_api.mjs`) ikut di-commit |
+| Minimal 30 commit bertahap | 32 commit di branch `main` repositori GitHub `0211_API_BazarSlot`; koleksi Postman (`docs/`) dan 150 pemeriksaan uji (`tests/test_api.mjs`) ikut di-commit |
