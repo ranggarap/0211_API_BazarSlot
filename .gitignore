@@ -1,0 +1,10 @@
+# Berkas runtime & unggahan pengguna
+/uploads/
+*.log
+*.tmp
+
+# Berkas IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
