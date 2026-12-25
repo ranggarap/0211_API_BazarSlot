@@ -324,3 +324,177 @@ function pastikan_kolom(mysqli $conn, string $table, string $column, string $def
     }
 }
 
+/* ------------------------------------------------------- JWT HS256 */
+
+function b64url_encode(string $data): string
+{
+    return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+}
+
+function b64url_decode(string $data): string
+{
+    $padding = strlen($data) % 4;
+    if ($padding > 0) {
+        $data .= str_repeat('=', 4 - $padding);
+    }
+    $decoded = base64_decode(strtr($data, '-_', '+/'), true);
+    return $decoded === false ? '' : $decoded;
+}
+
+function jwt_encode(array $payload): string
+{
+    $header = b64url_encode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
+    $body = b64url_encode(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    $signature = b64url_encode(hash_hmac('sha256', $header . '.' . $body, JWT_SECRET, true));
+    return $header . '.' . $body . '.' . $signature;
+}
+
+function jwt_decode(?string $token): ?array
+{
+    if ($token === null || $token === '') {
+        return null;
+    }
+    $parts = explode('.', $token);
+    if (count($parts) !== 3) {
+        return null;
+    }
+    [$header, $payload, $signature] = $parts;
+
+    $decodedHeader = json_decode(b64url_decode($header), true);
+    if (!is_array($decodedHeader) || ($decodedHeader['alg'] ?? '') !== 'HS256') {
+        return null;
+    }
+
+    $expected = b64url_encode(hash_hmac('sha256', $header . '.' . $payload, JWT_SECRET, true));
+    if (!hash_equals($expected, $signature)) {
+        return null;
+    }
+
+    $decodedPayload = json_decode(b64url_decode($payload), true);
+    return is_array($decodedPayload) ? $decodedPayload : null;
+}
+
+/**
+ * Access Token tidak memiliki klaim "exp": berlaku hingga logout.
+ * Klaim "sid" menunjuk baris refresh_tokens (sesi) yang dicabut saat logout.
+ */
+function issue_access_token(array $user, int $sessionId): string
+{
+    return jwt_encode([
+        'iss' => TOKEN_ISSUER,
+        'sub' => (int) $user['id_user'],
+        'role' => $user['role'],
+        'sid' => $sessionId,
+        'typ' => 'access',
+        'iat' => time(),
+        'jti' => bin2hex(random_bytes(8)),
+    ]);
+}
+
+function issue_refresh_token(): string
+{
+    return bin2hex(random_bytes(32));
+}
+
+function hash_token(string $token): string
+{
+    return hash('sha256', $token);
+}
+
+/* ------------------------------------------------------- autentikasi sesi */
+
+function bearer_token(): ?string
+{
+    $header = $_SERVER['HTTP_AUTHORIZATION']
+        ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+        ?? '';
+
+    if ($header === '' && function_exists('apache_request_headers')) {
+        foreach (apache_request_headers() as $name => $value) {
+            if (strcasecmp($name, 'Authorization') === 0) {
+                $header = $value;
+                break;
+            }
+        }
+    }
+
+    if (preg_match('/^Bearer\s+(.+)$/i', trim($header), $m)) {
+        return trim($m[1]);
+    }
+    return null;
+}
+
+function auth_user(mysqli $conn, bool $required = true): ?array
+{
+    $token = bearer_token();
+    if ($token === null) {
+        if ($required) {
+            fail('Token tidak ditemukan. Sertakan header Authorization: Bearer <access_token>.', 401);
+        }
+        return null;
+    }
+
+    $payload = jwt_decode($token);
+    if ($payload === null || ($payload['typ'] ?? '') !== 'access') {
+        fail('Access Token tidak valid.', 401);
+    }
+
+    $userId = (int) ($payload['sub'] ?? 0);
+    $sessionId = (int) ($payload['sid'] ?? 0);
+    if ($userId <= 0 || $sessionId <= 0) {
+        fail('Access Token tidak valid.', 401);
+    }
+
+    $session = db_one($conn, 'SELECT id, revoked_at FROM refresh_tokens WHERE id = ? AND id_user = ?', [$sessionId, $userId]);
+    if ($session === null) {
+        fail('Sesi tidak ditemukan. Silakan login kembali.', 401);
+    }
+    if ($session['revoked_at'] !== null) {
+        fail('Sesi sudah berakhir karena logout. Silakan login kembali.', 401);
+    }
+
+    $user = db_one(
+        $conn,
+        'SELECT id_user, nama, email, role, no_hp, nama_usaha, status_aktif, created_at
+           FROM users WHERE id_user = ?',
+        [$userId]
+    );
+    if ($user === null) {
+        fail('Pengguna tidak ditemukan.', 401);
+    }
+    if ((int) $user['status_aktif'] !== 1) {
+        fail('Akun sudah dinonaktifkan.', 403);
+    }
+
+    $user['sid'] = $sessionId;
+    return $user;
+}
+
+function require_admin(array $user): void
+{
+    if (($user['role'] ?? '') !== 'ADMIN') {
+        fail('Akses ditolak. Endpoint ini hanya untuk Admin.', 403);
+    }
+}
+
+function ensure_owner_or_admin(array $user, int $ownerId): void
+{
+    if ($user['role'] !== 'ADMIN' && (int) $user['id_user'] !== $ownerId) {
+        fail('Akses ditolak. Anda tidak berhak mengakses data milik pengguna lain.', 403);
+    }
+}
+
+function public_user(array $user): array
+{
+    return [
+        'id'           => (int) $user['id_user'],
+        'nama'         => $user['nama'],
+        'email'        => $user['email'],
+        'role'         => $user['role'],
+        'no_hp'        => $user['no_hp'],
+        'nama_usaha'   => $user['nama_usaha'],
+        'status_aktif' => (int) $user['status_aktif'],
+        'created_at'   => $user['created_at'],
+    ];
+}
+
