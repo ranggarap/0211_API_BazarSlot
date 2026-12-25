@@ -230,3 +230,97 @@ function push_like(array $columns, $keyword, array &$where, array &$params): voi
     $where[] = '(' . implode(' OR ', $parts) . ')';
 }
 
+/* ------------------------------------------------------- URL publik */
+
+function base_url(): string
+{
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost:1913';
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+
+    $pos = strpos($script, '/v1/');
+    $root = $pos !== false ? substr($script, 0, $pos) : rtrim(dirname($script), '/');
+
+    return $scheme . '://' . $host . $root;
+}
+
+function file_url(?string $relativePath): ?string
+{
+    if ($relativePath === null || $relativePath === '') {
+        return null;
+    }
+    return base_url() . '/uploads/' . ltrim(str_replace('\\', '/', $relativePath), '/');
+}
+
+/* ------------------------------------------------------- akses database */
+
+function db_types(array $params): string
+{
+    $types = '';
+    foreach ($params as $value) {
+        if (is_int($value)) {
+            $types .= 'i';
+        } elseif (is_float($value)) {
+            $types .= 'd';
+        } else {
+            $types .= 's';
+        }
+    }
+    return $types;
+}
+
+function db_all(mysqli $conn, string $sql, array $params = []): array
+{
+    $stmt = $conn->prepare($sql);
+    if ($params) {
+        $stmt->bind_param(db_types($params), ...$params);
+    }
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+    $stmt->close();
+    return $rows;
+}
+
+function db_one(mysqli $conn, string $sql, array $params = []): ?array
+{
+    $rows = db_all($conn, $sql, $params);
+    return $rows[0] ?? null;
+}
+
+function db_exec(mysqli $conn, string $sql, array $params = []): int
+{
+    $stmt = $conn->prepare($sql);
+    if ($params) {
+        $stmt->bind_param(db_types($params), ...$params);
+    }
+    $stmt->execute();
+    $affected = $stmt->affected_rows;
+    $stmt->close();
+    return $affected;
+}
+
+function db_insert(mysqli $conn, string $sql, array $params = []): int
+{
+    $stmt = $conn->prepare($sql);
+    if ($params) {
+        $stmt->bind_param(db_types($params), ...$params);
+    }
+    $stmt->execute();
+    $id = $stmt->insert_id;
+    $stmt->close();
+    return (int) $id;
+}
+
+/**
+ * Menambahkan kolom yang belum ada pada basis data yang diimpor dari versi skema
+ * sebelumnya. Nama tabel/kolom selalu konstanta internal, bukan masukan pengguna.
+ */
+function pastikan_kolom(mysqli $conn, string $table, string $column, string $definition): void
+{
+    $cek = $conn->query("SHOW COLUMNS FROM `{$table}` LIKE '" . $conn->real_escape_string($column) . "'");
+    if ($cek !== false && $cek->num_rows === 0) {
+        $conn->query("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");
+    }
+}
+
