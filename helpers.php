@@ -498,3 +498,129 @@ function public_user(array $user): array
     ];
 }
 
+/* ------------------------------------------------------- unggah berkas */
+
+function upload_file(string $field, string $subdir, array $allowedExtensions, int $maxMb, bool $required = false): ?string
+{
+    if (!isset($_FILES[$field])) {
+        if ($required) {
+            fail('Validasi gagal.', 422, [$field => 'Berkas wajib diunggah.']);
+        }
+        return null;
+    }
+
+    $file = $_FILES[$field];
+    if ($file['error'] === UPLOAD_ERR_NO_FILE) {
+        if ($required) {
+            fail('Validasi gagal.', 422, [$field => 'Berkas wajib diunggah.']);
+        }
+        return null;
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        fail('Berkas gagal diunggah (kode ' . $file['error'] . ').', 400);
+    }
+    if ((int) $file['size'] > $maxMb * 1024 * 1024) {
+        fail('Validasi gagal.', 422, [$field => 'Ukuran berkas maksimal ' . $maxMb . ' MB.']);
+    }
+
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($extension, $allowedExtensions, true)) {
+        fail('Validasi gagal.', 422, [
+            $field => 'Format berkas harus ' . implode(', ', $allowedExtensions) . '.',
+        ]);
+    }
+
+    /* SEC-7: periksa MIME asli berkas, bukan hanya ekstensi. */
+    $mimeMap = [
+        'jpg'  => ['image/jpeg', 'image/jpg', 'image/pjpeg'],
+        'jpeg' => ['image/jpeg', 'image/jpg', 'image/pjpeg'],
+        'png'  => ['image/png', 'image/x-png'],
+        'pdf'  => ['application/pdf'],
+    ];
+    if (function_exists('finfo_open')) {
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $detected = $finfo ? finfo_file($finfo, $file['tmp_name']) : false;
+        if ($finfo) {
+            finfo_close($finfo);
+        }
+        $allowedMimes = $mimeMap[$extension] ?? [];
+        if ($detected !== false && !in_array($detected, $allowedMimes, true)) {
+            fail('Validasi gagal.', 422, [
+                $field => 'Isi berkas tidak sesuai dengan format ' . $extension . '.',
+            ]);
+        }
+    }
+
+    $directory = UPLOAD_DIR . '/' . trim($subdir, '/');
+    if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
+        fail('Folder penyimpanan berkas tidak dapat dibuat.', 500);
+    }
+
+    $name = date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $extension;
+    if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $name)) {
+        fail('Berkas gagal disimpan di server.', 500);
+    }
+
+    return trim($subdir, '/') . '/' . $name;
+}
+
+function delete_upload(?string $relativePath): void
+{
+    if ($relativePath === null || $relativePath === '') {
+        return;
+    }
+    $path = UPLOAD_DIR . '/' . ltrim(str_replace('\\', '/', $relativePath), '/');
+    if (is_file($path)) {
+        @unlink($path);
+    }
+}
+
+/* ------------------------------------------------------- PDF sederhana */
+
+function pdf_escape(string $text): string
+{
+    $converted = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
+    if ($converted === false) {
+        $converted = $text;
+    }
+    return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $converted);
+}
+
+/**
+ * Membuat PDF satu halaman tanpa library tambahan (sesuai stack PHP native).
+ */
+function pdf_from_lines(array $lines): string
+{
+    $content = "BT\n/F1 11 Tf\n50 792 Td\n15 TL\n";
+    foreach ($lines as $line) {
+        $content .= '(' . pdf_escape((string) $line) . ") Tj\nT*\n";
+    }
+    $content .= "ET\n";
+
+    $objects = [
+        1 => '<< /Type /Catalog /Pages 2 0 R >>',
+        2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        3 => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '
+            . '/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+        4 => '<< /Length ' . strlen($content) . " >>\nstream\n" . $content . 'endstream',
+        5 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    ];
+
+    $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+    $offsets = [];
+    foreach ($objects as $number => $object) {
+        $offsets[$number] = strlen($pdf);
+        $pdf .= $number . " 0 obj\n" . $object . "\nendobj\n";
+    }
+
+    $xrefPosition = strlen($pdf);
+    $pdf .= "xref\n0 " . (count($objects) + 1) . "\n";
+    $pdf .= "0000000000 65535 f \n";
+    for ($i = 1; $i <= count($objects); $i++) {
+        $pdf .= sprintf("%010d 00000 n \n", $offsets[$i]);
+    }
+    $pdf .= 'trailer' . "\n<< /Size " . (count($objects) + 1) . " /Root 1 0 R >>\n";
+    $pdf .= "startxref\n" . $xrefPosition . "\n%%EOF\n";
+
+    return $pdf;
+}
