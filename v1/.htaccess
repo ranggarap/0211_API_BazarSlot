@@ -1,0 +1,33 @@
+# BazarSlot API v1 — routing REST sederhana
+# /v1/events            -> events.php
+# /v1/events/3          -> events.php?id=3
+# /v1/events/3/status   -> events.php?id=3&action=status
+# /v1/auth/login        -> auth/login.php
+# /v1/dokumen/2/pdf     -> dokumen.php?id=2&action=pdf
+
+Options -MultiViews
+RewriteEngine On
+
+# Teruskan header Authorization ke PHP (sebagian konfigurasi Apache menghapusnya)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# auth/<aksi>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^auth/([a-z]+)/?$ auth/$1.php [QSA,L]
+
+# <entitas>/<id>/<aksi>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([a-z]+)/([0-9]+)/([a-z-]+)/?$ $1.php?id=$2&action=$3 [QSA,L]
+
+# <entitas>/<id>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([a-z]+)/([0-9]+)/?$ $1.php?id=$2 [QSA,L]
+
+# <entitas>/<aksi>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([a-z]+)/([a-z-]+)/?$ $1.php?action=$2 [QSA,L]
+
+# <entitas>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([a-z]+)/?$ $1.php [QSA,L]

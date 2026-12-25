@@ -1,0 +1,3 @@
+# BazarSlot API — konfigurasi Apache
+Options -Indexes
+DirectoryIndex index.php
