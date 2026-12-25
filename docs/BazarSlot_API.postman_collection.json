@@ -1,0 +1,2712 @@
+{
+  "info": {
+    "name": "BazarSlot API v1 (SRS v2.1)",
+    "description": "Koleksi Postman BazarSlot API. Isi variabel `base_url` (default http://localhost:1913/0211_BazarSlot_API/v1), jalankan Login Admin dan Login Tenant untuk mengisi token, lalu pilih request. Beberapa request memakai variabel id (id_event, id_lapak, id_pendaftaran, id_pembayaran, id_produk, id_dokumen, id_user) yang dapat diisi manual dari respons sebelumnya.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:1913/0211_BazarSlot_API/v1",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenant_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenant_refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_event",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_lapak",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_pendaftaran",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_pembayaran",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_produk",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_dokumen",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_user",
+      "value": "3",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Publik. Memeriksa API dan koneksi database.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Auth & Profil",
+      "item": [
+        {
+          "name": "Register Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Publik. Field wajib: nama, email, password (min 8), no_hp, nama_usaha.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Tenant Baru\",\n  \"email\": \"tenant.baru@bazarslot.id\",\n  \"password\": \"Rahasia#123\",\n  \"no_hp\": \"081234567890\",\n  \"nama_usaha\": \"Usaha Baru\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Menyimpan admin_token & admin_refresh_token ke variabel koleksi.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bazarslot.id\",\n  \"password\": \"Admin#12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.collectionVariables.set('admin_token', data.access_token);",
+                  "  pm.collectionVariables.set('admin_refresh_token', data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Menyimpan tenant_token & tenant_refresh_token ke variabel koleksi.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tenant@bazarslot.id\",\n  \"password\": \"Tenant#12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.collectionVariables.set('tenant_token', data.access_token);",
+                  "  pm.collectionVariables.set('tenant_refresh_token', data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Menerbitkan access_token baru selama sesi belum dicabut.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{tenant_refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Profil Saya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Profil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Field opsional: nama, no_hp, nama_usaha, password_lama + password_baru.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Tenant Bazar\",\n  \"no_hp\": \"081200000002\",\n  \"nama_usaha\": \"Dapur Bazar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ganti Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password_lama\": \"Tenant#12345\",\n  \"password_baru\": \"TenantBaru#123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Mencabut sesi (refresh token + access token sesi ini)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Kelola Akun (Admin)",
+      "item": [
+        {
+          "name": "Daftar Pengguna",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users?q=&role=&page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "role",
+                  "value": "",
+                  "description": "ADMIN | TENANT"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Role / Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{id_user}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{id_user}}"
+              ]
+            },
+            "description": "409 bila menonaktifkan/menurunkan peran akun sendiri. Perubahan role/status mencabut sesi pengguna tersebut.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"TENANT\",\n  \"status_aktif\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nonaktifkan Pengguna",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/{{id_user}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{id_user}}"
+              ]
+            },
+            "description": "204. 409 bila akun sendiri.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Event",
+      "item": [
+        {
+          "name": "Daftar Event (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events?status=&q=&page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "DRAFT | PUBLISHED | CLOSED"
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Event (Tenant)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events?q=&tanggal=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "tanggal",
+                  "value": "",
+                  "description": "YYYY-MM-DD"
+                }
+              ]
+            },
+            "description": "Tenant hanya menerima event PUBLISHED.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events/{{id_event}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "events",
+                "{{id_event}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Lapak pada Event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events/{{id_event}}/lapak",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "events",
+                "{{id_event}}",
+                "lapak"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Event",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "events"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama_event",
+                  "type": "text",
+                  "value": "Bazar Produk Lokal",
+                  "description": ""
+                },
+                {
+                  "key": "deskripsi",
+                  "type": "text",
+                  "value": "Deskripsi event",
+                  "description": ""
+                },
+                {
+                  "key": "tgl_mulai",
+                  "type": "text",
+                  "value": "2027-02-01",
+                  "description": ""
+                },
+                {
+                  "key": "tgl_selesai",
+                  "type": "text",
+                  "value": "2027-02-03",
+                  "description": ""
+                },
+                {
+                  "key": "lokasi",
+                  "type": "text",
+                  "value": "Gedung Serbaguna",
+                  "description": ""
+                },
+                {
+                  "key": "kuota",
+                  "type": "text",
+                  "value": "30",
+                  "description": ""
+                },
+                {
+                  "key": "biaya_sewa",
+                  "type": "text",
+                  "value": "100000",
+                  "description": ""
+                },
+                {
+                  "key": "status",
+                  "type": "text",
+                  "value": "DRAFT",
+                  "description": ""
+                },
+                {
+                  "key": "banner",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Event (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events/{{id_event}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "events",
+                "{{id_event}}"
+              ]
+            },
+            "description": "POST + _method=PUT agar banner dapat diganti. Kosongkan banner untuk mempertahankan gambar lama.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "type": "text",
+                  "value": "PUT",
+                  "description": ""
+                },
+                {
+                  "key": "nama_event",
+                  "type": "text",
+                  "value": "Bazar Produk Lokal 2027",
+                  "description": ""
+                },
+                {
+                  "key": "deskripsi",
+                  "type": "text",
+                  "value": "Deskripsi baru",
+                  "description": ""
+                },
+                {
+                  "key": "tgl_mulai",
+                  "type": "text",
+                  "value": "2027-02-01",
+                  "description": ""
+                },
+                {
+                  "key": "tgl_selesai",
+                  "type": "text",
+                  "value": "2027-02-04",
+                  "description": ""
+                },
+                {
+                  "key": "lokasi",
+                  "type": "text",
+                  "value": "Gedung Serbaguna",
+                  "description": ""
+                },
+                {
+                  "key": "kuota",
+                  "type": "text",
+                  "value": "35",
+                  "description": ""
+                },
+                {
+                  "key": "biaya_sewa",
+                  "type": "text",
+                  "value": "120000",
+                  "description": ""
+                },
+                {
+                  "key": "status",
+                  "type": "text",
+                  "value": "PUBLISHED",
+                  "description": ""
+                },
+                {
+                  "key": "banner",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Status Event",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/events/{{id_event}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "events",
+                "{{id_event}}",
+                "status"
+              ]
+            },
+            "description": "DRAFT | PUBLISHED | CLOSED.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PUBLISHED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Event",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events/{{id_event}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "events",
+                "{{id_event}}"
+              ]
+            },
+            "description": "204. 409 bila masih ada pendaftaran aktif.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Lapak",
+      "item": [
+        {
+          "name": "Daftar Lapak",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lapak?event_id={{id_event}}&status=&blok=&q=&min_biaya=&max_biaya=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lapak"
+              ],
+              "query": [
+                {
+                  "key": "event_id",
+                  "value": "{{id_event}}"
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "blok",
+                  "value": ""
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "min_biaya",
+                  "value": ""
+                },
+                {
+                  "key": "max_biaya",
+                  "value": ""
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Peta / Denah Lapak",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lapak/peta?event_id={{id_event}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lapak",
+                "peta"
+              ],
+              "query": [
+                {
+                  "key": "event_id",
+                  "value": "{{id_event}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Lapak",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lapak/{{id_lapak}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lapak",
+                "{{id_lapak}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Lapak",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lapak",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lapak"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id_event",
+                  "type": "text",
+                  "value": "{{id_event}}",
+                  "description": ""
+                },
+                {
+                  "key": "kode_lapak",
+                  "type": "text",
+                  "value": "C01",
+                  "description": ""
+                },
+                {
+                  "key": "blok",
+                  "type": "text",
+                  "value": "C",
+                  "description": ""
+                },
+                {
+                  "key": "ukuran",
+                  "type": "text",
+                  "value": "2x2 m",
+                  "description": ""
+                },
+                {
+                  "key": "biaya_sewa",
+                  "type": "text",
+                  "value": "150000",
+                  "description": ""
+                },
+                {
+                  "key": "fasilitas",
+                  "type": "text",
+                  "value": "Meja, Kursi, Listrik",
+                  "description": ""
+                },
+                {
+                  "key": "status",
+                  "type": "text",
+                  "value": "TERSEDIA",
+                  "description": ""
+                },
+                {
+                  "key": "gambar",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Lapak (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lapak/{{id_lapak}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lapak",
+                "{{id_lapak}}"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "type": "text",
+                  "value": "PUT",
+                  "description": ""
+                },
+                {
+                  "key": "id_event",
+                  "type": "text",
+                  "value": "{{id_event}}",
+                  "description": ""
+                },
+                {
+                  "key": "kode_lapak",
+                  "type": "text",
+                  "value": "C01",
+                  "description": ""
+                },
+                {
+                  "key": "blok",
+                  "type": "text",
+                  "value": "C",
+                  "description": ""
+                },
+                {
+                  "key": "ukuran",
+                  "type": "text",
+                  "value": "2x3 m",
+                  "description": ""
+                },
+                {
+                  "key": "biaya_sewa",
+                  "type": "text",
+                  "value": "175000",
+                  "description": ""
+                },
+                {
+                  "key": "fasilitas",
+                  "type": "text",
+                  "value": "Meja, Kursi, Listrik",
+                  "description": ""
+                },
+                {
+                  "key": "status",
+                  "type": "text",
+                  "value": "TERSEDIA",
+                  "description": ""
+                },
+                {
+                  "key": "gambar",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Status Lapak",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/lapak/{{id_lapak}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lapak",
+                "{{id_lapak}}",
+                "status"
+              ]
+            },
+            "description": "TERSEDIA | NONAKTIF (DIPESAN/DIBAYAR diatur sistem).",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"NONAKTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Lapak",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lapak/{{id_lapak}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lapak",
+                "{{id_lapak}}"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Pendaftaran",
+      "item": [
+        {
+          "name": "Daftar Pendaftaran (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran?status=&event_id=&q=&page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "event_id",
+                  "value": ""
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Pendaftaran (Tenant)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran?status=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Pendaftaran",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Dokumen Pendaftaran",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/dokumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "dokumen"
+              ]
+            },
+            "description": "Mengunduh berkas pendukung (PDF/gambar)."
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Lapak",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id_event",
+                  "type": "text",
+                  "value": "{{id_event}}",
+                  "description": ""
+                },
+                {
+                  "key": "id_lapak",
+                  "type": "text",
+                  "value": "{{id_lapak}}",
+                  "description": ""
+                },
+                {
+                  "key": "nama_usaha",
+                  "type": "text",
+                  "value": "Dapur Bazar",
+                  "description": ""
+                },
+                {
+                  "key": "jenis_usaha",
+                  "type": "text",
+                  "value": "Kuliner",
+                  "description": ""
+                },
+                {
+                  "key": "deskripsi",
+                  "type": "text",
+                  "value": "Makanan rumahan",
+                  "description": ""
+                },
+                {
+                  "key": "dokumen",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Pendaftaran",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}"
+              ]
+            },
+            "description": "Hanya saat MENUNGGU. POST + _method=PUT.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "type": "text",
+                  "value": "PUT",
+                  "description": ""
+                },
+                {
+                  "key": "nama_usaha",
+                  "type": "text",
+                  "value": "Dapur Bazar",
+                  "description": ""
+                },
+                {
+                  "key": "jenis_usaha",
+                  "type": "text",
+                  "value": "Kuliner",
+                  "description": ""
+                },
+                {
+                  "key": "deskripsi",
+                  "type": "text",
+                  "value": "Deskripsi baru",
+                  "description": ""
+                },
+                {
+                  "key": "dokumen",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verifikasi DITERIMA",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/verifikasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "verifikasi"
+              ]
+            },
+            "description": "Membuat pembayaran BELUM_BAYAR otomatis.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DITERIMA\",\n  \"catatan_admin\": \"Berkas lengkap\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verifikasi DITOLAK",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/verifikasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "verifikasi"
+              ]
+            },
+            "description": "catatan_admin wajib. Lapak kembali TERSEDIA.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DITOLAK\",\n  \"catatan_admin\": \"Dokumen tidak jelas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Batalkan Pendaftaran",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}"
+              ]
+            },
+            "description": "204. Hanya sebelum verifikasi.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Pembayaran",
+      "item": [
+        {
+          "name": "Daftar Pembayaran",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pembayaran?status=&pendaftaran_id=&q=&page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "pendaftaran_id",
+                  "value": ""
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Pembayaran",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{id_pembayaran}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{id_pembayaran}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "QRIS & Instruksi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{id_pembayaran}}/qris",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{id_pembayaran}}",
+                "qris"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Unduh Bukti Bayar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{id_pembayaran}}/bukti",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{id_pembayaran}}",
+                "bukti"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Buat Tagihan (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pembayaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_pendaftaran\": \"{{id_pendaftaran}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unggah Bukti (Tenant)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{id_pembayaran}}/bukti",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{id_pembayaran}}",
+                "bukti"
+              ]
+            },
+            "description": "JPG/PNG/PDF maks 5 MB. Status menjadi MENUNGGU_VERIFIKASI.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "bukti",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verifikasi LUNAS",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{id_pembayaran}}/verifikasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{id_pembayaran}}",
+                "verifikasi"
+              ]
+            },
+            "description": "Lapak menjadi DIBAYAR. 409 bila sudah diverifikasi.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"LUNAS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verifikasi DITOLAK",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{id_pembayaran}}/verifikasi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{id_pembayaran}}",
+                "verifikasi"
+              ]
+            },
+            "description": "Lapak tetap DIPESAN.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DITOLAK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Batalkan Pembayaran",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pembayaran/{{id_pembayaran}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pembayaran",
+                "{{id_pembayaran}}"
+              ]
+            },
+            "description": "204. 409 bila LUNAS."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - QRIS (Admin)",
+      "item": [
+        {
+          "name": "QRIS Aktif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/qris",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "qris"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Unggah / Ganti QRIS",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/qris",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "qris"
+              ]
+            },
+            "description": "JPG/PNG maks 5 MB. Berlaku untuk tagihan berikutnya.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kode_qris",
+                  "type": "text",
+                  "value": "QRIS-BAZARSLOT-001",
+                  "description": ""
+                },
+                {
+                  "key": "gambar",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - Produk",
+      "item": [
+        {
+          "name": "Daftar Produk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/produk?pendaftaran_id=&kategori=&q=&page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk"
+              ],
+              "query": [
+                {
+                  "key": "pendaftaran_id",
+                  "value": ""
+                },
+                {
+                  "key": "kategori",
+                  "value": ""
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Produk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/produk/{{id_produk}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk",
+                "{{id_produk}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Produk (Tenant)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/produk",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk"
+              ]
+            },
+            "description": "Gambar JPG/PNG maks 3 MB.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id_pendaftaran",
+                  "type": "text",
+                  "value": "{{id_pendaftaran}}",
+                  "description": ""
+                },
+                {
+                  "key": "nama_produk",
+                  "type": "text",
+                  "value": "Es Teh Manis",
+                  "description": ""
+                },
+                {
+                  "key": "kategori",
+                  "type": "text",
+                  "value": "Minuman",
+                  "description": ""
+                },
+                {
+                  "key": "harga",
+                  "type": "text",
+                  "value": "5000",
+                  "description": ""
+                },
+                {
+                  "key": "stok",
+                  "type": "text",
+                  "value": "20",
+                  "description": ""
+                },
+                {
+                  "key": "deskripsi",
+                  "type": "text",
+                  "value": "Manis dingin",
+                  "description": ""
+                },
+                {
+                  "key": "gambar",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Produk (Tenant)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/produk/{{id_produk}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk",
+                "{{id_produk}}"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "type": "text",
+                  "value": "PUT",
+                  "description": ""
+                },
+                {
+                  "key": "nama_produk",
+                  "type": "text",
+                  "value": "Es Teh Manis",
+                  "description": ""
+                },
+                {
+                  "key": "kategori",
+                  "type": "text",
+                  "value": "Minuman",
+                  "description": ""
+                },
+                {
+                  "key": "harga",
+                  "type": "text",
+                  "value": "6000",
+                  "description": ""
+                },
+                {
+                  "key": "stok",
+                  "type": "text",
+                  "value": "15",
+                  "description": ""
+                },
+                {
+                  "key": "deskripsi",
+                  "type": "text",
+                  "value": "Manis dingin",
+                  "description": ""
+                },
+                {
+                  "key": "gambar",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Produk (Tenant)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/produk/{{id_produk}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "produk",
+                "{{id_produk}}"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 - Dokumen",
+      "item": [
+        {
+          "name": "Daftar Dokumen",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dokumen?jenis=&q=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dokumen"
+              ],
+              "query": [
+                {
+                  "key": "jenis",
+                  "value": "",
+                  "description": "ASLI | TERBIT_ULANG"
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Terbitkan Dokumen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dokumen/generate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dokumen",
+                "generate"
+              ]
+            },
+            "description": "Syarat pembayaran LUNAS. 409 bila dokumen sudah ada.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_pembayaran\": \"{{id_pembayaran}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Dokumen",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dokumen/{{id_dokumen}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dokumen",
+                "{{id_dokumen}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Unduh PDF Dokumen",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dokumen/{{id_dokumen}}/pdf",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dokumen",
+                "{{id_dokumen}}",
+                "pdf"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Terbit Ulang Dokumen",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dokumen/{{id_dokumen}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dokumen",
+                "{{id_dokumen}}"
+              ]
+            },
+            "description": "Nomor tetap, jenis menjadi TERBIT_ULANG. 409 bila data sumber tidak berubah.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unggah Salinan PDF ke Server",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dokumen/{{id_dokumen}}/berkas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dokumen",
+                "{{id_dokumen}}",
+                "berkas"
+              ]
+            },
+            "description": "Menyimpan salinan PDF yang dibuat aplikasi Android.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "pdf",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih berkas"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Dokumen",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dokumen/{{id_dokumen}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dokumen",
+                "{{id_dokumen}}"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10 - Dashboard & Laporan",
+      "item": [
+        {
+          "name": "Ringkasan Dashboard (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Ringkasan Dashboard (Tenant)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary"
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{tenant_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Laporan Pendaftaran (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/laporan/pendaftaran?from=&to=&status=&event_id=&format=json",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "laporan",
+                "pendaftaran"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": ""
+                },
+                {
+                  "key": "to",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "event_id",
+                  "value": ""
+                },
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "description": "",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Laporan Pendaftaran (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/laporan/pendaftaran?from=&to=&status=&event_id=&format=pdf",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "laporan",
+                "pendaftaran"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": ""
+                },
+                {
+                  "key": "to",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "event_id",
+                  "value": ""
+                },
+                {
+                  "key": "format",
+                  "value": "pdf"
+                }
+              ]
+            },
+            "description": "Respons application/pdf.",
+            "auth": [
+              {
+                "type": "bearer",
+                "bearer": [
+                  {
+                    "key": "token",
+                    "value": "{{admin_token}}",
+                    "type": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
